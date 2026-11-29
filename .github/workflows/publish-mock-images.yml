@@ -1,4 +1,4 @@
-name: Publish NT533 mock service images
+﻿name: Publish NT533 mock service images
 on:
   workflow_dispatch:
   push:
@@ -34,3 +34,4 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/nt533-${{ matrix.service }}:${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
