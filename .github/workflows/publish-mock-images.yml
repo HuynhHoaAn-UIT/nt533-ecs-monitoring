@@ -1,0 +1,36 @@
+name: Publish NT533 mock service images
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mock-api/**'
+      - '.github/workflows/publish-mock-images.yml'
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [auth, product, order, payment]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./mock-api
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/nt533-${{ matrix.service }}:latest
+            ghcr.io/${{ github.repository_owner }}/nt533-${{ matrix.service }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
